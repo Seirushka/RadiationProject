@@ -2,9 +2,7 @@ import numpy as np
 
 
 def pow_interp(x, y, x_new, extrapolate=True, threshold=1e-20):
-    """
-    Кусочно-степенная интерполяция в лог-лог пространстве.
-    """
+    """Кусочно-степенная интерполяция в лог-лог пространстве."""
     mask = (x > 0) & (y > 0)
     xp, yp = x[mask], y[mask]
 

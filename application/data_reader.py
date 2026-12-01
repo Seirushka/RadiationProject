@@ -21,9 +21,7 @@ class SpectrumMetadata:
 
 @dataclass
 class SpectrumData:
-    """
-    Все, что мы знаем об одном спектре.
-    """
+    """Все, что мы знаем об одном спектре."""
     filepath: str                       # путь к файлу
     spectrum_type: str                  # вид спектра - SEP | GCR | RB_PROTON
     x_name: str                         # ось х - LET | Energy
@@ -140,12 +138,12 @@ class Data:
             return []
         return sorted(set(self.sep.columns) & set(self.gcr.columns))
 
-    def get_common_shielding_mg(self) -> List[float]:
-        """Толщины экранировки в мг/см², общие для SEP и GCR."""
+    def get_common_shielding(self) -> List[float]:
+        """Толщины экранировки, общие для SEP и GCR."""
         cols = self.get_common_columns()
         if not cols or self.sep is None:
             return []
-        return [self.sep.shielding_mg_cm2[c] for c in cols]
+        return [self.sep.shielding_g_cm2[c] for c in cols]
 
     # валидация
     def validate(self) -> List[str]:
@@ -186,6 +184,7 @@ class SpectrumReader:
 
     def __init__(self):
         self._spectra: Dict[str, SpectrumData] = {}
+        self.last_message: Optional[str] = None
 
     # внутренние методы
     @staticmethod
@@ -313,6 +312,14 @@ class SpectrumReader:
         return shielding
 
     # публичные методы
+    def snapshot(self) -> dict:
+        """Сохраняет текущее состояние для возможного отката."""
+        return dict(self._spectra)
+
+    def restore(self, snapshot: dict):
+        """Восстанавливает сохранённое состояние."""
+        self._spectra = dict(snapshot)
+
     def add_file(self, filepath: str) -> SpectrumData:
         """Читает файл и добавляет его в коллекцию."""
         with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
@@ -349,10 +356,11 @@ class SpectrumReader:
 
         if spectrum_type in self._spectra:
             old = self._spectra[spectrum_type].filepath
-            print(
+            self.last_message = (
                 f"ВНИМАНИЕ: спектр {spectrum_type} уже был загружен "
                 f"из {old}. Заменяю на {filepath}."
             )
+            print(self.last_message)
 
         self._spectra[spectrum_type] = spectrum
         return spectrum

@@ -6,9 +6,7 @@ from physics_models import CrossSection
 
 
 class Integrator:
-    """
-    Класс для численного интегрирования и расчета частоты ОРЭ.
-    """
+    """Класс для численного интегрирования и расчета частоты ОРЭ."""
     def __init__(self, use_simpson=True):
         """
         :param use_simpson: Если True — используем метод Симпсона, 
@@ -16,11 +14,8 @@ class Integrator:
         """
         self.use_simpson = use_simpson
 
-
     def __trapezoid(self, y, x):
-        """
-        Метод трапеций для интегрирования. (работает с любым шагом)
-        """
+        """Метод трапеций для интегрирования. (работает с любым шагом)"""
         if len(x) < 2:
             return 0.0
         
@@ -30,7 +25,6 @@ class Integrator:
             height = (y[i] + y[i-1]) / 2.0
             integral += dx * height
         return integral
-
 
     def __simpson(self, y, x):
         """
@@ -52,14 +46,12 @@ class Integrator:
             
         return integral
 
-
     def _integrate(self, y, x):
         """Выбор способа интегрирования."""
         if self.use_simpson:
             return self.__simpson(y, x)
         else:
             return self.__trapezoid(y, x)
-
         
     def calculate_ion(self, x_let, y_fluence, section:CrossSection):
         """Считает интеграл для ионов в лог-пространстве."""
@@ -77,7 +69,6 @@ class Integrator:
         log_x = np.log10(x_valid)
 
         return self._integrate(integrand, log_x)
-
 
     def calculate_protons(self, x_E, y_flux, section:CrossSection, days_in_mission=365):
         """Считает интеграл для протонов в лог-пространстве."""
@@ -124,29 +115,28 @@ def combine_ion_spectrum(data: Data, col: int):
     return x_common, y_total
 
 
-def calculate_total_see(data: Data, 
-                        sigma_sh, L0, sigma_p0, Ep0, 
+def calculate_total_see(data: Data, section: CrossSection, 
                         days_in_mission=365, col=1):
-    """
-    Главная функция для интерфейса. Возвращает словарь с результатами.
-    """
-    section = CrossSection(
-        sigma_sh=sigma_sh, L0=L0, k=10.0, 
-        sigma_p0=sigma_p0, Ep0=Ep0
-    )
-
+    """Главная функция для интерфейса. Возвращает словарь с результатами."""
     integrator = Integrator(use_simpson=True) 
 
-    # ионы (СКЛ + ГКЛ)
-    x_let, y_total = combine_ion_spectrum(data, col)
-    mu_ion = integrator.calculate_ion(x_let, y_total, section)
-    
+    # ионы
+    mu_ion = 0.0
+    if data.sep is not None and data.gcr is not None:
+        x_let, y_total = combine_ion_spectrum(data, col)
+        mu_ion = integrator.calculate_ion(x_let, y_total, section)
+    elif data.sep is not None:
+        x_let, y_ion = data.sep.get_xy(col)
+        mu_ion = integrator.calculate_ion(x_let, y_ion, section)
+    elif data.gcr is not None:
+        x_let, y_ion = data.gcr.get_xy(col)
+        mu_ion = integrator.calculate_ion(x_let, y_ion, section)
+
     # протоны
+    mu_prot = 0.0
     if data.protons is not None:
         x_p, y_p = data.protons.get_xy(col)
         mu_prot = integrator.calculate_protons(x_p, y_p, section, days_in_mission)
-    else:
-        mu_prot = 0.0
 
     # итог
     mu_total = mu_ion + mu_prot

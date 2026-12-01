@@ -1,6 +1,21 @@
 import numpy as np
 
 
+def draw_spectrum(fig, x_common, y_total, title="Спектр ионов"):
+    """Рисует график спектра."""
+    fig.clf()
+    ax = fig.add_subplot(111)
+
+    ax.loglog(x_common, y_total, 'black', linewidth=2, label='Спектр')
+    ax.set_xlabel('LET, MeV/(mg/cm$^2$)')
+    ax.set_ylabel('FLUENCE [particles/(MeV/(mg/cm2)*cm2)]')
+    ax.grid(True, which='both', ls=':')
+    ax.legend(loc='best')
+    ax.set_title(title)
+    
+    fig.tight_layout()
+
+
 def draw_integrand_ions(fig, x_common, y_total, section):
     """
     Рисует интеграл на переданном холсте (fig).
@@ -29,6 +44,8 @@ def draw_integrand_ions(fig, x_common, y_total, section):
     ax1.grid(True, which='both', ls=':')
 
     ax2 = ax1.twinx()
+    ax2.patch.set_visible(False)
+
     ax2.loglog(x_common, sigma_plot, 'red', linewidth=2, label='Сечение')
     ax2.loglog(x_common, integrand_plot, 'purple', linewidth=2.5, label='Произведение')
     ax2.fill_between(x_common, 1e-20, integrand_plot, color='purple', alpha=0.2, label='Площадь')
@@ -38,7 +55,7 @@ def draw_integrand_ions(fig, x_common, y_total, section):
 
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, loc='lower left')
+    ax2.legend(lines1 + lines2, labels1 + labels2, loc='lower left')
 
-    ax1.set_title(f'Интеграл (L0={section.L0})')
+    ax1.set_title(f'Интеграл по ионам')
     fig.tight_layout()
