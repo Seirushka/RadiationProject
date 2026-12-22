@@ -6,7 +6,7 @@ class CrossSection:
     def __init__(self, sigma_0, L0, k=10.0,
                  W=None, S=1.5, w_model='memory',
                  sigma_p0=None, Ep0=None,
-                 model='CASRAD'):
+                 model='COSRAD'):
         """
         Инициализация параметров.
         
@@ -44,7 +44,7 @@ class CrossSection:
         if not np.any(mask):
             return result
 
-        if self.model == 'CASRAD':
+        if self.model == 'COSRAD':
             result[mask] = self.sigma_0 * np.exp(-self.k * self.L0 / L[mask])
         elif self.model == 'Weibull':
             if self.W is not None:

@@ -20,7 +20,7 @@ from visualizer import draw_integrand_ions, draw_spectrum
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("RadiationProject - Файлы не загружены")
+        self.setWindowTitle("RadSEE - Файлы не загружены")
         self.resize(1200, 700)
 
         self.reader = SpectrumReader()
@@ -54,7 +54,7 @@ class MainWindow(QMainWindow):
         # 3 выбор аппроксимации
         self.combo_approx = QComboBox()
         self.combo_approx.setFixedHeight(35)
-        self.combo_approx.addItems(["CASRAD", "Функция Вейбулла", "Формула Бендела","???"])
+        self.combo_approx.addItems(["COSRAD", "Функция Вейбулла"]) # , "Формула Бендела"
         self.combo_approx.currentIndexChanged.connect(self.on_approx_changed)
         top_bar.addWidget(self.combo_approx)
 
@@ -74,7 +74,7 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.right_container, stretch=2)
 
         # 1 параметры для ионов - casrad
-        self.group_ion_casrad = QGroupBox("ПАРАМЕТРЫ ДЛЯ ИОНОВ (CASRAD)")
+        self.group_ion_casrad = QGroupBox("ПАРАМЕТРЫ ДЛЯ ИОНОВ (COSRAD)")
         form_casrad = QFormLayout()
         self.input_sigma_0 = QLineEdit("1e-8")
         self.input_L0 = QLineEdit("1.0")
@@ -316,7 +316,7 @@ class MainWindow(QMainWindow):
         
         self.update_right_panel_visibility()
         self.update_plot()
-        self.setWindowTitle("RadiationProject - Файлы не загружены")
+        self.setWindowTitle("RadSEE - Файлы не загружены")
 
     # ПРАВАЯ ПАНЕЛЬ
     def update_right_panel_visibility(self):
@@ -333,7 +333,7 @@ class MainWindow(QMainWindow):
             return
 
         approx = self.combo_approx.currentText()
-        if "CASRAD" in approx:
+        if "COSRAD" in approx:
             self.group_ion_casrad.setVisible(True)
             self.group_ion_weibull.setVisible(False)
         elif "Вейбул" in approx:
@@ -412,21 +412,21 @@ class MainWindow(QMainWindow):
         if data.gcr: parts.append("ГКЛ")
         if data.protons: parts.append("Протоны")
 
-        self.setWindowTitle(f"RadiationProject - Загружено: {', '.join(parts)}")
+        self.setWindowTitle(f"RadSEE - Загружено: {', '.join(parts)}")
 
     # ЧТЕНИЕ ПАРАМЕТРОВ
     def get_section_from_inputs(self, silent=False):
         """Читает параметры из полей в зависимости от выбранной аппроксимации."""
         approx = self.combo_approx.currentText()
         try:
-            if "CASRAD" in approx:
+            if "COSRAD" in approx:
                 return CrossSection(
                     sigma_0=float(self.input_sigma_0.text()),
                     L0=float(self.input_L0.text()),
                     k=float(self.input_k.text()),
                     sigma_p0=float(self.input_sigma_p0.text()),
                     Ep0=float(self.input_Ep0.text()),
-                    model='CASRAD',
+                    model='COSRAD',
                 )
             elif "Вейбул" in approx:
                 W_str = self.input_weibull_W.text().strip()
